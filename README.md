@@ -56,20 +56,19 @@ You should avoid integrating the REST API for solutions demanding more than **10
 ### `Storage.Timeline` layers
 ![layers.png](./layers.png)
 
-Explanation of the Diagram:
+From top to bottom:
 
-1. “Storage (`storage_root/`)” is the root directory where your entire database is located.
-2. “Schemas” are subdirectories (`schema_1`, `schema_2`, `…`) that group related timelines.
-3. Each “Timeline” is typically a single file in the schema directory, storing time-series records.
-4. Within each timeline file, individual “Records” are stored in the described binary format (`size` → `timestamp` → `value`).
-5. Those records can encode:
-   - Numeric values (64-bit floats);
-   - Strings (UTF-8);
-   - Buffers (arbitrary binary data);
-   - JSON Documents (encoded as strings);
-   - Graph data (serialized as JSON edges of the form `s`, `t`, `w`).
+1. **Storage** is the root directory of the database.
+2. **Schemas** are its subdirectories. Each one groups related timelines.
+3. **Timelines** are files inside a schema directory.
+4. **Records** are the entries of a timeline file. Each one consists of a payload size, a timestamp and a value.
 
-This layered architecture makes it straightforward to organize data by schema, then timeline, and finally store each record according to its type (numbers, strings, buffers, JSON documents, or graph edges).
+A record value can be:
+- a number (64-bit integer);
+- a string (UTF-8);
+- a buffer (arbitrary binary data);
+- a JSON document (stored as a string);
+- a graph edge (stored as a JSON document with the `s`, `t` and `w` fields).
 
 ### `Storage.Timeline` data format
 [format.md](./format.md)

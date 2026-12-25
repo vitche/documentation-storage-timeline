@@ -1,100 +1,24 @@
-## `Storage.Timeline.Graph` Format Documentation
+## `Storage.Timeline.Graph` data format
 
-This document describes the Graph Timeline format - an inner layer of the Storage.Timeline database system that stores time-bound graph data.
+**Storage.Timeline.Graph** stores a graph that changes over time in an ordinary timeline. Each record is one edge, written as a JSON object and bound to a timestamp.
 
-### Graph Data Structure Overview
+It is a convention on top of the [`Storage.Timeline` data format](./format.md), not a separate file format: any tool that reads string timelines can read a graph.
 
-Within the Timeline layer, graph data is stored as a series of JSON encoded objects, each representing an edge in a graph at a specific point in time. This approach creates a temporal graph where the structure can evolve over time.
-
-#### Conceptual Representation
-
-```
-storage_root/
-├── schema_1/
-│   ├── timeline_1  <-- Contains graph edges as JSON objects
-│   │                   Each object bound to a timestamp
-```
-
-### Edge-Encoded Graph Format
-
-Each entry in a timeline represents a single edge in the graph, encoded as a JSON object and bound to a specific timestamp. This edge-centric representation allows for efficient storage and retrieval of evolving graph structures.
-
-#### Edge Object Structure
-
-Each edge is stored as a JSON object with the following required fields:
+### Edge object
 
 ```json
-{
-  "s": "sourceNodeId",  // Source node identifier
-  "t": "targetNodeId",  // Target node identifier
-  "w": 1.5             // Weight of the edge (numeric value)
-}
+{ "s": "A", "t": "B", "w": 1.5 }
 ```
 
-| Field | Description                                                                                                                 |
-|-------|-----------------------------------------------------------------------------------------------------------------------------|
-| `s`   | Source node identifier. Can be a string or numeric ID.                                                                      |
-| `t`   | Target node identifier. Can be a string or numeric ID.                                                                      |
-| `w`   | Weight of the edge. Numeric value representing the strength, distance, or other quantifiable property of the relationship.  |
+| Field | Type             | Meaning                                                   |
+|-------|------------------|-----------------------------------------------------------|
+| `s`   | String or number | Source node identifier                                    |
+| `t`   | String or number | Target node identifier                                    |
+| `w`   | Number           | Edge weight: strength, distance or another numeric property |
 
-#### Binary Storage Format
+All three fields are required. Weights can be fractional, because the edge is stored as JSON text and not as a `Storage.Timeline` number.
 
-The JSON edge object is stored in the Timeline's binary format as a string value:
-
-```
-┌─────────────┬────────────┬───────────────────────────────┐
-│ Payload Size│  Timestamp │ JSON Edge Object as UTF-8     │
-│   (8 bytes) │  (8 bytes) │ {"s":"A","t":"B","w":1.5}     │
-└─────────────┴────────────┴───────────────────────────────┘
-```
-
-### Temporal Graph Representation
-
-The Timeline structure inherently adds a temporal dimension to the graph data:
-
-1. Each edge is associated with a specific timestamp
-2. The graph's structure can be reconstructed for any point in time
-3. Edges can be added, modified, or implicitly removed over time
-
-#### Example: Graph Evolution
-
-Consider a timeline with the following entries:
-
-```
-Timestamp: 1633042800000 (2021-10-01 00:00:00)
-Value: {"s":"A","t":"B","w":1.0}
-
-Timestamp: 1633046400000 (2021-10-01 01:00:00)
-Value: {"s":"B","t":"C","w":2.0}
-
-Timestamp: 1633050000000 (2021-10-01 02:00:00)
-Value: {"s":"A","t":"B","w":1.5}  // Updated weight
-```
-
-This represents a graph that:
-- Started with a single edge A→B with weight 1.0
-- Added an edge B→C with weight 2.0 an hour later
-- Updated the weight of edge A→B to 1.5 another hour later
-
-### Querying the Graph Timeline
-
-The edge-encoded graph can be queried using the Timeline's standard reading methods:
-
-```javascript
-timeline.nextString(function(error, item) {
-  if (error || !item) return;
-  
-  // Parse the JSON string into an edge object
-  const edge = JSON.parse(item.value);
-  
-  console.log(`At time ${new Date(item.time).toISOString()}`);
-  console.log(`Edge: ${edge.s} → ${edge.t} (weight: ${edge.w})`);
-});
-```
-
-### Extended Edge Properties
-
-While `s`, `t`, and `w` are the required fields, the edge object can be extended with additional properties to represent complex graph structures:
+An edge can carry additional fields:
 
 ```json
 {
@@ -102,49 +26,86 @@ While `s`, `t`, and `w` are the required fields, the edge object can be extended
   "t": "B",
   "w": 1.5,
   "type": "friendship",
-  "directed": true,
-  "metadata": {
-    "created_by": "user_123",
-    "visibility": "public"
-  }
+  "directed": true
 }
 ```
 
-### Reconstructing the Complete Graph
+### Binary representation
 
-To reconstruct the complete graph at a specific point in time:
+The edge is stored as a UTF-8 string value:
 
-1. Reset the timeline cursor: `timeline.reset()`
-2. Iterate through all edges up to the desired timestamp
-3. For duplicate edges (same source and target), use the most recent version
-4. Build an adjacency list or matrix representing the graph state
+```
+┌──────────────┬───────────┬───────────────────────────┐
+│ Payload size │ Timestamp │ {"s":"A","t":"B","w":1.5} │
+│   8 bytes    │  8 bytes  │         25 bytes          │
+└──────────────┴───────────┴───────────────────────────┘
+```
 
-### Use Cases
+### Evolution over time
 
-This Graph Timeline format is particularly useful for:
+Records are only appended. To change an edge, add it again with a new weight:
 
-- Social network evolution analysis
-- Network traffic monitoring over time
-- Financial transaction networks
-- Infrastructure and dependency changes
-- Any system where relationships between entities evolve over time
+| Timestamp       | Time (UTC)       | Edge                        | Effect                      |
+|-----------------|------------------|-----------------------------|-----------------------------|
+| `1633046400000` | 2021-10-01 00:00 | `{"s":"A","t":"B","w":1.0}` | Adds A → B                  |
+| `1633050000000` | 2021-10-01 01:00 | `{"s":"B","t":"C","w":2.0}` | Adds B → C                  |
+| `1633053600000` | 2021-10-01 02:00 | `{"s":"A","t":"B","w":1.5}` | Changes the weight of A → B |
 
-### Implementation Example
+The format does not define how to mark an edge as removed. If your graph needs removals, agree on a marker between the writer and the readers.
+
+### Writing an edge
 
 ```javascript
-// Add a new edge to the graph timeline
-const edge = {
-  s: "nodeA",
-  t: "nodeB",
-  w: 2.5
-};
-
-timeline.add(JSON.stringify(edge), function(error) {
+timeline.add({ s: 'A', t: 'B', w: 1.5 }, function (error) {
   if (error) {
-    console.error("Failed to add edge:", error);
-    return;
+    console.error('Failed to add the edge:', error);
   }
-  console.log("Edge added successfully");
 });
 ```
 
+The engine converts objects to JSON itself.
+
+### Reading the graph at a point in time
+
+Read the timeline from the beginning, skip the edges newer than the requested moment, and keep the latest version of each source and target pair:
+
+```javascript
+function graphAt(timeline, moment, callback) {
+  const edges = new Map();
+
+  timeline.reset();
+  (function read() {
+    timeline.nextString(function (error, item) {
+      if (error) {
+        callback(error);
+        return;
+      }
+      if (!item) {
+        // No more records
+        callback(undefined, Array.from(edges.values(), (entry) => entry.edge));
+        return;
+      }
+      if (item.time <= moment) {
+        const edge = JSON.parse(item.value);
+        const key = JSON.stringify([edge.s, edge.t]);
+        const known = edges.get(key);
+        if (!known || known.time <= item.time) {
+          edges.set(key, { time: item.time, edge: edge });
+        }
+      }
+      read();
+    });
+  })();
+}
+```
+
+For the timeline above, the graph at `1633050000000` is A → B (1.0) and B → C (2.0). An hour later, the weight of A → B is 1.5.
+
+This example treats A → B and B → A as different edges. For an undirected graph, sort the two identifiers before building the key.
+
+### Use cases
+
+- Social network evolution
+- Network traffic between hosts
+- Financial transactions between accounts
+- Infrastructure and software dependencies
