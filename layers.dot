@@ -1,26 +1,31 @@
 digraph StorageTimeline {
   rankdir=TB;
   splines=true;
-  node [shape=box, style="filled,rounded", fontname="Arial", fontsize=11];
+  bgcolor="#0B2240";
+  pad=0.35;
+  nodesep=0.3;
+  ranksep=0.45;
+  node [shape=box, style="filled,rounded", fontname="Inter", fontsize=12, fontcolor="#F2FBFF", color="#6FD0FF", margin="0.2,0.1"];
+  edge [color="#8FDCFF", arrowsize=0.8];
 
   /* Top-level: Storage root directory */
-  Storage [ label = "Storage\n(storage_root/)", fillcolor="#D8D8D8" ];
+  Storage [ label = "Storage\n(storage_root/)", fillcolor="#10304F" ];
 
   /* Second-level: Schemas */
-  Schemas [ label = "Schemas\n(schema_1, schema_2, ...)", fillcolor="#CFE2F3" ];
+  Schemas [ label = "Schemas\n(schema_1, schema_2, ...)", fillcolor="#17466E" ];
 
   /* Third-level: Timelines within each Schema */
-  Timelines [ label = "Timelines\n(timeline_1, timeline_2, ...)", fillcolor="#FFF2CC" ];
+  Timelines [ label = "Timelines\n(timeline_1, timeline_2, ...)", fillcolor="#1A5C8C" ];
 
   /* Fourth-level: Data records in each Timeline file */
-  Data [ label = "Records\n(Binary Format)", fillcolor="#FCE5CD" ];
+  Data [ label = "Records\n(Binary Format)", fillcolor="#1C76A8" ];
 
   /* Individual record types allowed by Storage.Timeline */
-  Numbers      [ label = "Numbers",       fillcolor="#F4CCCC" ];
-  Strings      [ label = "Strings",       fillcolor="#F4CCCC" ];
-  Buffers      [ label = "Buffers",       fillcolor="#F4CCCC" ];
-  JSONObjects  [ label = "JSON Documents",     fillcolor="#F4CCCC" ];
-  GraphEdges   [ label = "Graph Edges\n(Storage.Timeline.Graph)", fillcolor="#F4CCCC" ];
+  Numbers      [ label = "Numbers",       fillcolor="#8DEAFF", color="#8DEAFF", fontcolor="#04233C" ];
+  Strings      [ label = "Strings",       fillcolor="#FFD98A", color="#FFD98A", fontcolor="#04233C" ];
+  Buffers      [ label = "Buffers",       fillcolor="#C6B3FF", color="#C6B3FF", fontcolor="#04233C" ];
+  JSONObjects  [ label = "JSON Documents",     fillcolor="#9FF5C4", color="#9FF5C4", fontcolor="#04233C" ];
+  GraphEdges   [ label = "Graph Edges\n(Storage.Timeline.Graph)", fillcolor="#9FF5C4", color="#9FF5C4", fontcolor="#04233C" ];
 
   /* Connect the layers */
   Storage     -> Schemas;

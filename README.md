@@ -1,7 +1,7 @@
 # Storage.Timeline ~~NoSQL~~ database white-paper
 Document version 1.1 by [Andrew](mailto:andrew@fucken.me), 2010 - 2025 (c).
 
-<img src="./storage.timeline.png" alt="Storage.Timeline" />
+<img src="./storage.timeline.svg" alt="Storage.Timeline" />
 
 ## Introduction
 
@@ -54,7 +54,7 @@ REST APIs are:
 You should avoid integrating the REST API for solutions demanding more than **1000000 (1M) records of data transfer at a time**.
 
 ### `Storage.Timeline` layers
-![layers.png](./layers.png)
+![Storage.Timeline layers](./layers.svg)
 
 From top to bottom:
 
