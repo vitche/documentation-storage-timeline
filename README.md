@@ -81,6 +81,10 @@ A record value can be:
 
 Comparison with UML lifelines: [lifeline-uml.md](./lifeline-uml.md)
 
+## LLM corpus
+[corpus.md](./corpus.md) describes the whole project in a single file for LLMs and agents, following the [Code Morphing Manifesto](https://github.com/vitche/code-morphing-manifesto).
+To integrate **Storage.Timeline** into your project, save it as `.corpora/vitche-storage-timeline.md`.
+
 ## Terminology
 
 **~~NoSQL~~**. 

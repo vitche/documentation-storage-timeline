@@ -76,6 +76,7 @@ A delta makes sense only relative to the state before it, so the order is part o
 2. A reader **must** apply deltas in the order they are stored. This also defines the result for deltas with equal timestamps.
 3. Existing deltas **must not** be changed, removed or reordered. To correct a mistake, add a new delta.
 4. A lifeline **should** have one writer at a time, because each delta is calculated from the latest state.
+5. A writer **must** wait for the callback of each `add()` before calling the next one. The engine can store parallel calls in a different order.
 
 ### Evolution over time
 
