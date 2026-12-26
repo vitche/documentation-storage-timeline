@@ -76,6 +76,11 @@ A record value can be:
 ### `Storage.Timeline.Graph` data format
 [graph.md](./graph.md)
 
+### `Storage.Timeline.Lifeline` data format
+[lifeline.md](./lifeline.md)
+
+Comparison with UML lifelines: [lifeline-uml.md](./lifeline-uml.md)
+
 ## Terminology
 
 **~~NoSQL~~**. 
